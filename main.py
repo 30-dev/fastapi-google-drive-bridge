@@ -7,7 +7,11 @@ from googleapiclient.discovery import build, Resource
 from googleapiclient.errors import HttpError
 
 # --- Configuration ---
-SERVICE_ACCOUNT_FILE = 'credentials.json'
+# Leer las credenciales de una variable de entorno para mayor seguridad en producción
+# El contenido de credentials.json se guardará en la variable de entorno GOOGLE_CREDENTIALS_JSON
+import json
+
+SERVICE_ACCOUNT_INFO = json.loads(os.environ.get('GOOGLE_CREDENTIALS_JSON'))
 SCOPES = [
     'https://www.googleapis.com/auth/drive',
     'https://www.googleapis.com/auth/spreadsheets.readonly'
@@ -16,8 +20,8 @@ SCOPES = [
 # --- Google API Services Initialization ---
 def get_google_api_services():
     try:
-        creds = service_account.Credentials.from_service_account_file(
-            SERVICE_ACCOUNT_FILE, scopes=SCOPES)
+        creds = service_account.Credentials.from_service_account_info(
+            SERVICE_ACCOUNT_INFO, scopes=SCOPES)
         drive_service = build('drive', 'v3', credentials=creds)
         sheets_service = build('sheets', 'v4', credentials=creds)
         return drive_service, sheets_service
